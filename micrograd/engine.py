@@ -1,3 +1,4 @@
+import math
 class Value:
     """ stores a single scalar value and its gradient """
     
@@ -52,6 +53,24 @@ class Value:
 
         out._backward = _backward
         return out
+    
+    def tanh(self):
+        x = self.data
+        t = (math.exp(2*x) - 1) / (math.exp(2*x) + 1)
+        out = Value(t, (self, ), 'tanh')
+
+        def _backward():
+            self.grad = (1 - t**2) * out.grad
+        out._backward = _backward
+        return out
+    
+    def exp(self):
+        x = self.data
+        out =  Value(math.exp(x), (self,), 'exp')
+        def _backward():
+            self.grad += out.data * out.grad    
+        out._backward = _backward
+        return out
 
 
     def backward(self):
@@ -65,7 +84,7 @@ class Value:
                 topo.append(v)
         build_topo(self)
 
-        self.grad = 1
+        self.grad = 1.0
         for v in reversed(topo):
             v._backward()
 
@@ -91,3 +110,8 @@ class Value:
     
     def __repr__(self):
         return f'Value(data={self.data}, grad={self.grad})'
+    
+
+a = Value(2)
+b = Value(4)
+print(a/b)
